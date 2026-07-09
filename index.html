@@ -1,0 +1,729 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食材スペクトル相性リスト</title>
+<style>
+  :root {
+    --paper: #f7f4ee;
+    --surface: #fffdf9;
+    --ink: #23201b;
+    --ink-soft: #5c574c;
+    --line: rgba(35,32,27,0.13);
+    --line-strong: rgba(35,32,27,0.24);
+    --accent: #1f6f63;
+    --accent-soft: rgba(31,111,99,0.12);
+    --good: #2e8b6f;
+    --good-bg: rgba(46,139,111,0.13);
+    --neutral: #b98a2e;
+    --neutral-bg: rgba(185,138,46,0.14);
+    --avoid: #b5482f;
+    --avoid-bg: rgba(181,72,47,0.13);
+    --chip-bg: rgba(35,32,27,0.06);
+    --shadow: 0 1px 2px rgba(35,32,27,0.06), 0 8px 24px rgba(35,32,27,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #131916;
+      --surface: #192320;
+      --ink: #ece7dd;
+      --ink-soft: #a9a396;
+      --line: rgba(236,231,221,0.13);
+      --line-strong: rgba(236,231,221,0.26);
+      --accent: #5fc9b4;
+      --accent-soft: rgba(95,201,180,0.14);
+      --good: #57c19d;
+      --good-bg: rgba(87,193,157,0.16);
+      --neutral: #e0ab52;
+      --neutral-bg: rgba(224,171,82,0.16);
+      --avoid: #e07958;
+      --avoid-bg: rgba(224,121,88,0.16);
+      --chip-bg: rgba(236,231,221,0.08);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #131916; --surface: #192320; --ink: #ece7dd; --ink-soft: #a9a396;
+    --line: rgba(236,231,221,0.13); --line-strong: rgba(236,231,221,0.26);
+    --accent: #5fc9b4; --accent-soft: rgba(95,201,180,0.14);
+    --good: #57c19d; --good-bg: rgba(87,193,157,0.16);
+    --neutral: #e0ab52; --neutral-bg: rgba(224,171,82,0.16);
+    --avoid: #e07958; --avoid-bg: rgba(224,121,88,0.16);
+    --chip-bg: rgba(236,231,221,0.08);
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #f7f4ee; --surface: #fffdf9; --ink: #23201b; --ink-soft: #5c574c;
+    --line: rgba(35,32,27,0.13); --line-strong: rgba(35,32,27,0.24);
+    --accent: #1f6f63; --accent-soft: rgba(31,111,99,0.12);
+    --good: #2e8b6f; --good-bg: rgba(46,139,111,0.13);
+    --neutral: #b98a2e; --neutral-bg: rgba(185,138,46,0.14);
+    --avoid: #b5482f; --avoid-bg: rgba(181,72,47,0.13);
+    --chip-bg: rgba(35,32,27,0.06);
+    --shadow: 0 1px 2px rgba(35,32,27,0.06), 0 8px 24px rgba(35,32,27,0.05);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 96px; }
+
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  header.page {
+    display: flex; flex-direction: column; gap: 10px;
+    padding-bottom: 20px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-size: 12.5px; letter-spacing: 0.14em; color: var(--accent);
+    font-weight: 700; text-transform: uppercase;
+  }
+  h1 { font-size: 28px; margin: 0; letter-spacing: 0.01em; text-wrap: balance; font-weight: 800; }
+  .lede { color: var(--ink-soft); font-size: 14.5px; max-width: 66ch; margin: 4px 0 0; }
+
+  .legend {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-top: 16px; padding: 14px 16px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  }
+  .legend-bar {
+    height: 8px; width: 220px; border-radius: 999px; flex: 0 0 auto;
+    background: linear-gradient(90deg, var(--good), var(--neutral) 50%, var(--avoid));
+  }
+  .legend-labels { display: flex; justify-content: space-between; width: 220px; font-size: 11.5px; color: var(--ink-soft); }
+  .legend-note { font-size: 12.5px; color: var(--ink-soft); }
+  .legend-row { display: flex; flex-direction: column; gap: 4px; }
+
+  .tabnav {
+    display: flex; gap: 8px; margin: 22px 0 0; flex-wrap: wrap;
+    border-bottom: 1px solid var(--line); padding-bottom: 0;
+  }
+  .tab-btn {
+    font-size: 14px; font-weight: 700; padding: 10px 16px; border: none; background: none;
+    color: var(--ink-soft); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  section.scan { margin-top: 40px; }
+  section.scan:first-child { margin-top: 32px; }
+  .scan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .scan-title { font-size: 19px; font-weight: 800; margin: 0; }
+  .scan-sub { font-size: 12.5px; color: var(--ink-soft); }
+  .scan-desc { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 14px; }
+
+  .highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .highlights.tri { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 820px) { .highlights.tri { grid-template-columns: 1fr; } }
+  @media (max-width: 680px) { .highlights { grid-template-columns: 1fr; } }
+  .hl-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .hl-card h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.03em; }
+  .hl-card.good h3 { color: var(--good); }
+  .hl-card.avoid h3 { color: var(--avoid); }
+  .hl-card.neutral h3 { color: var(--neutral); }
+  .hl-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .hl-pill {
+    font-size: 12.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line);
+    display: inline-flex; align-items: center; gap: 6px; background: var(--paper);
+  }
+  .hl-card.good .hl-pill { border-color: color-mix(in srgb, var(--good) 35%, var(--line)); }
+  .hl-card.avoid .hl-pill { border-color: color-mix(in srgb, var(--avoid) 35%, var(--line)); }
+  .hl-card.neutral .hl-pill { border-color: color-mix(in srgb, var(--neutral) 35%, var(--line)); }
+  .hl-pill .v { color: var(--ink-soft); font-size: 11px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .search {
+    flex: 1 1 220px; min-width: 160px; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 13.5px;
+  }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip-filter {
+    font-size: 12px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink-soft); cursor: pointer; user-select: none;
+  }
+  .chip-filter:hover { border-color: var(--accent); color: var(--ink); }
+  .chip-filter.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .chip-filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  thead th {
+    position: sticky; top: 0; background: var(--surface); text-align: left; font-size: 11.5px;
+    letter-spacing: 0.05em; color: var(--ink-soft); font-weight: 700; padding: 10px 14px;
+    border-bottom: 1px solid var(--line-strong); cursor: pointer; white-space: nowrap;
+  }
+  thead th:hover { color: var(--ink); }
+  thead th.num { text-align: right; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--chip-bg); }
+  td.rank { color: var(--ink-soft); font-size: 12px; width: 34px; }
+  td.name { font-weight: 600; }
+  td.num { text-align: right; white-space: nowrap; }
+  td.gauge { width: 120px; }
+  .gauge-track { height: 6px; border-radius: 999px; background: var(--chip-bg); position: relative; overflow: hidden; }
+  .gauge-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--chip-bg); color: var(--ink-soft); white-space: nowrap; }
+  .tag .dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; }
+  .status-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .status-tag.good { background: var(--good-bg); color: var(--good); }
+  .status-tag.neutral { background: var(--neutral-bg); color: var(--neutral); }
+  .status-tag.avoid { background: var(--avoid-bg); color: var(--avoid); }
+  .empty-row td { text-align: center; color: var(--ink-soft); padding: 24px; font-size: 13px; }
+  .who-col { font-size: 11px; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .count-note { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; }
+  footer.page { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-soft); }
+  footer.page p { margin: 4px 0; }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <div class="eyebrow">Metatron &middot; エントロピー分析（スペクトル相似性）</div>
+    <h1>食材スペクトル相性リスト</h1>
+    <p class="lede">数値は基準モデルとのスペクトル距離（エントロピー値）。<strong>数値が低いほど体との相性が良く「食べたほうがよいもの」</strong>、<strong>数値が高いほど相性が悪く「食べないほうがよいもの」</strong>の目安になります。私・同居人それぞれの測定結果と、二人分を掛け合わせた合算リストの3タブで見られます。</p>
+    <div class="legend">
+      <div class="legend-row">
+        <div class="legend-bar"></div>
+        <div class="legend-labels"><span>おすすめ</span><span>ふつう</span><span>避けたい</span></div>
+      </div>
+      <div class="legend-note">色とゲージは各リスト内の相対的な位置（対数スケール）を示します。検索・カテゴリ絞り込み、列見出しクリックで並び替えができます。</div>
+    </div>
+    <nav class="tabnav">
+      <button class="tab-btn active" data-tab="tab-mine">私のリスト</button>
+      <button class="tab-btn" data-tab="tab-mate">同居人のリスト</button>
+      <button class="tab-btn" data-tab="tab-combined">二人の合算リスト</button>
+    </nav>
+  </header>
+
+  <div class="tab-panel active" id="tab-mine">
+    <section class="scan" id="scanA"></section>
+    <section class="scan" id="scanB"></section>
+  </div>
+
+  <div class="tab-panel" id="tab-mate">
+    <section class="scan" id="scanA2"></section>
+    <section class="scan" id="scanB2"></section>
+  </div>
+
+  <div class="tab-panel" id="tab-combined">
+    <p class="scan-desc" style="margin-top:32px;">二人とも測定している品目だけを名前で突き合わせ、<strong>どちらかが「避けたい」に近いほど合算スコアが悪くなる</strong>（＝一緒の食事で使う食材として厳しめに判定）方式で並べています。個別の数値も両方表示しているので、二人の傾向差も確認できます。</p>
+    <section class="scan" id="combinedA"></section>
+    <section class="scan" id="combinedB"></section>
+  </div>
+
+  <footer class="page">
+    <p>出典：メタトロン測定機の画面キャプチャ（2026年）より書き起こし。判読の不確かな項目には※を付しています。</p>
+    <p>合算リストは、私・同居人の両方の測定結果に同じ品目名が存在するものだけを対象にしています。片方にしか存在しない品目は個別リストのみに表示されます。</p>
+    <p>本リストは民間療法機器による参考情報であり、医学的診断ではありません。</p>
+  </footer>
+</div>
+
+<script>
+const CATS = {
+  "肉": "#a6543a", "魚": "#3c7ea6", "野菜": "#4c8a4a", "果物": "#b3562f",
+  "飲み物": "#7d6bb0", "乳製品": "#c79a3a", "穀物": "#8a7a4c", "種": "#6f8f6b",
+  "スパイス": "#c2622f", "オイル": "#a48a3c", "海藻": "#3c8f8a", "調味料": "#8a6a3c",
+  "加工食品": "#7a7267", "ハーブ": "#5a9457"
+};
+
+const scanA = {
+  id: "scanA", who: "私",
+  title: "基本食品リスト（肉・魚・野菜・果物・飲料 ほか）",
+  items: [
+    [0.048,"羊肉","肉"],[0.111,"緑茶","飲み物"],[0.119,"生姜","スパイス"],[0.142,"サヤインゲン","野菜"],
+    [0.227,"リンゴ酢","スパイス"],[0.235,"レモン","果物"],[0.248,"バナナ","果物"],[0.262,"イチジク","果物"],
+    [0.272,"オレンジ","果物"],[0.341,"オーツ麦粥","穀物"],[0.346,"ハチミツ","果物"],[0.358,"デーツ","果物"],
+    [0.438,"ヨーグルト","乳製品"],[0.451,"昆布","野菜"],[0.466,"パイナップル","果物"],[0.493,"玉ねぎ","野菜"],
+    [0.497,"ナス","野菜"],[0.505,"アプリコット","果物"],[0.562,"ナシ","果物"],[0.570,"人参","野菜"],
+    [0.585,"桃","果物"],[0.594,"鶏肉","肉"],[0.597,"赤ワイン","飲み物"],[0.624,"マンゴー","果物"],
+    [0.631,"スイカ","果物"],[0.654,"ブドウ","果物"],[0.686,"松の実","種"],[0.686,"カシス","果物"],
+    [0.693,"ヘーゼルナッツ","種"],[0.735,"ブルーベリー","果物"],[0.751,"チェリー","果物"],[0.796,"ニラ","野菜"],
+    [0.798,"牛乳","乳製品"],[0.832,"ザクロ","果物"],[0.833,"プラム","果物"],[0.864,"グレープフルーツ","果物"],
+    [0.867,"カボチャ","野菜"],[0.902,"カリフラワー","野菜"],[0.939,"セロリ","野菜"],[0.948,"トマト","野菜"],
+    [1.100,"ソバ","穀物"],[1.109,"クルミ","種"],[1.141,"ピーナッツ","種"],[1.211,"オート麦フレーク","穀物"],
+    [1.229,"ラム肉","肉"],[1.284,"ケフィア","乳製品"],[1.319,"ジャガイモ","野菜"],[1.344,"カニ","魚"],
+    [1.359,"カキ","魚"],[1.421,"エビ","魚"],[1.484,"米","穀物"],[1.518,"ニンニク","野菜"],
+    [1.582,"オリーブオイル","オイル"],[1.700,"子牛肉","肉"],[1.876,"サワークリーム","乳製品"],[1.886,"リキュール","飲み物"],
+    [1.886,"無濾過ビール","飲み物"],[1.958,"バルサム","飲み物"],[2.119,"バター","オイル"],[2.155,"コケモモ","果物"],
+    [2.170,"馬肉","肉"],[2.181,"バッファロー肉","肉"],[2.212,"クワス","飲み物"],[2.233,"ベルモット","飲み物"],
+    [2.284,"ミロバランスモモ","果物"],[2.289,"マヨネーズ","乳製品"],[2.315,"白ワイン","飲み物"],[2.469,"ココナッツ","果物"],
+    [2.488,"グリンピース","野菜"],[2.596,"卵白","乳製品"],[2.596,"鹿肉","肉"],[2.733,"サバ","魚"],
+    [2.734,"タイセイヨウサバ","魚"],[2.758,"鶏卵","乳製品"],[2.776,"ライトビール","飲み物"],[2.783,"ビーツ","野菜"],
+    [2.790,"ベルガモット","スパイス"],[2.818,"カマス","魚"],[2.837,"コテージチーズ","乳製品"],[2.865,"コニャック","飲み物"],
+    [2.883,"うさぎ肉","肉"],[2.930,"二枚貝","魚"],[2.966,"ルタバガ","野菜"],[2.987,"亀肉","肉"],
+    [2.996,"カキマッシュルーム","野菜"],[3.040,"ポートワイン","飲み物"],[3.068,"グラッパ","飲み物"],[3.089,"山羊チーズ","乳製品"],
+    [3.104,"ベルーガ（大型チョウザメ）","魚"],[3.121,"イカ","魚"],[3.200,"イクラ","魚"],[3.249,"モッツァレラチーズ","乳製品"],
+    [3.253,"ひまわり油","オイル"],[3.331,"イワシ","魚"],[3.353,"スセルリャジ（小型チョウザメ）","魚"],[3.362,"キャビア","魚"],
+    [3.465,"卵黄","乳製品"],[3.603,"スズキ","魚"],[3.660,"プルーン","果物"],[3.681,"ラム酒","飲み物"],
+    [3.712,"七面鳥","肉"],[3.770,"ダチョウ","肉"],[3.816,"オショートル（中型チョウザメ）","魚"],[3.820,"食用蛙","魚"],
+    [3.828,"タンポポ","野菜"],[3.867,"タラ","魚"],[3.947,"カルヴァドス","飲み物"],[3.993,"グルテンフリーのパン","穀物"],
+    [4.027,"ウイスキー","飲み物"],[4.065,"ミルクマッシュルーム","野菜"],[4.156,"カワスズキ","魚"],[4.193,"チョコレート","乳製品"],
+    [4.221,"ブラックベリー","果物"],[4.246,"メロン","果物"],[4.267,"カマンベールチーズ","乳製品"],[4.372,"サフラン","スパイス"],
+    [4.378,"メカジキ","魚"],[4.388,"紅茶","飲み物"],[4.459,"カワカマス","魚"],[4.519,"日本酒（TAKARA）","飲み物"],
+    [4.559,"アスパラガス","野菜"],[4.681,"オヒョウ／カラスガレイ","魚"],[4.735,"キュウリウオ","魚"],[4.766,"ライ麦パン","穀物"],
+    [4.781,"シャンピニオン茸","野菜"],[4.840,"亜麻仁油","オイル"],[4.841,"ガチョウの卵","乳製品"],[4.887,"ウズラ","肉"],
+    [4.953,"メルルーサ／タラ種","魚"],[4.976,"黒豆","種"],[4.980,"パルメザンチーズ","乳製品"],[5.055,"山羊肉","肉"],
+    [5.143,"料理用バター","オイル"],[5.216,"ラズベリー","果物"],[5.246,"ピクルスキュウリ","野菜"],[5.307,"ブランデー","飲み物"],
+    [5.362,"キジ","肉"],[5.404,"山羊乳","乳製品"],[5.414,"ウズラ卵","乳製品"],[5.545,"クランベリー","果物"],
+    [5.591,"キウィ","果物"],[5.648,"ニジマス","魚"],[5.776,"マグロ","魚"],[5.785,"シナモン","スパイス"],
+    [5.815,"サメ","魚"],[5.922,"シャコ肉","肉"],[6.062,"プロセスチーズ","乳製品"],[6.089,"レモネード","飲み物"],
+    [6.199,"黒雷鳥","肉"],[6.200,"バニラ","スパイス"],[6.243,"スイスチーズ","乳製品"],[6.337,"エダムチーズ","乳製品"],
+    [6.570,"セイヨウワサビ","野菜"],[6.625,"パセリ","野菜"],[6.714,"ジン","飲み物"],[6.887,"クローブ","スパイス"],
+    [6.887,"ロクフォールチーズ","乳製品"],[6.890,"ブロッコリー","野菜"],[6.912,"ハタ","魚"],[6.966,"ボルチーニ茸","野菜"],
+    [7.011,"オランダチーズ","乳製品"],[7.049,"テキーラ","飲み物"],[7.118,"ライ麦粉","穀物"],[7.134,"全粒粉パン","穀物"],
+    [7.342,"鯉","魚"],[7.572,"カレイ","魚"],[7.627,"ガチョウ肉","肉"],[8.028,"ラード","肉"],
+    [8.109,"ロブスター","魚"],[8.366,"トニックウォーター","飲み物"],[8.411,"炭酸水","飲み物"],[8.568,"アニス","スパイス"],
+    [8.719,"グースベリー","果物"],[8.762,"発芽小麦","穀物"],[8.832,"ニシン","魚"],[8.848,"カルダモン","スパイス"],
+    [8.923,"ムラサキ貝","魚"],[9.014,"黒ビール","飲み物"],[9.038,"赤レンズ豆","種"],[9.272,"パスタ","穀物"],
+    [9.374,"リンゴ","果物"],[9.425,"タケノコ","野菜"],[9.438,"バジル","スパイス"],[9.514,"タコ","魚"],
+    [9.723,"レーズン","果物"],[9.727,"デュラム小麦","穀物"],[9.774,"スイートマジョラム","スパイス"],[9.787,"鮭","魚"],
+    [9.854,"ピーマン","野菜"],[9.932,"カボチャの種","種"],[10.065,"緑オリーブ","野菜"],[10.110,"ホウレンソウ","野菜"],
+    [10.128,"豚肉","肉"],[10.129,"ミント","スパイス"],[10.210,"ベイリーフ","スパイス"],[10.282,"アーモンド","種"],
+    [10.363,"フェンネル","スパイス"],[10.479,"ウナギ","魚"],[10.587,"牛レバー","肉"],[10.698,"小麦粉","穀物"],
+    [10.779,"アンチョビ","魚"],[10.881,"牛肉","肉"],[11.157,"ゴマ油","オイル"],[11.206,"コーラ","飲み物"],
+    [11.209,"キャラウェイ","スパイス"],[11.384,"コーヒー","飲み物"],[11.442,"オランダイチゴ","果物"],[11.741,"アーティチョーク","野菜"],
+    [11.959,"ひまわりの種","種"],[11.973,"マスタード","スパイス"],[12.116,"白いキャベツ","野菜"],[12.128,"芽キャベツ","野菜"],
+    [12.166,"ナマズ","魚"],[12.291,"タイム","スパイス"],[12.371,"赤キャベツ","野菜"],[12.480,"ベイホタテ貝","魚"],
+    [12.624,"コーンフレーク","穀物"],[12.687,"アイスクリーム","乳製品"],[12.998,"ローマカタツムリ","魚"],[13.107,"ポピーシード","種"],
+    [13.125,"鴨肉","肉"],[14.171,"ホラ","魚"],[14.678,"マスティック","飲み物"],[14.939,"トウモロコシ","野菜"],
+    [15.592,"大根","野菜"],[15.817,"黒オリーブ","野菜"],[16.279,"シャンパン","飲み物"],[16.442,"トウモロコシ油","オイル"],
+    [17.135,"ピスタチオ","種"],[17.599,"ウオッカ","飲み物"],[17.946,"シュナップス","飲み物"],[19.696,"カシューナッツ","種"],
+    [20.240,"ウォッカゴリリカ","飲み物"],[22.661,"アブサン","飲み物"],[26.258,"赤ピーマン","野菜"],[40.488,"キュウリ","野菜"],
+    [72.563,"ガーデンラディッシュ","野菜"],[82.114,"コショウソウ","野菜"]
+  ]
+};
+
+const scanB = {
+  id: "scanB", who: "私",
+  title: "和食・お茶・調味料リスト",
+  items: [
+    [0.015,"グァバ茶","飲み物"],[0.021,"青じそ","野菜"],[0.024,"ルイボスティー","飲み物"],[0.024,"春ウコン","ハーブ"],
+    [0.026,"ミョウガ","野菜"],[0.027,"杜仲茶","飲み物"],[0.032,"エノキ茸","野菜"],[0.033,"ヨクイニン（はと麦）","飲み物"],
+    [0.034,"ウコン茶","飲み物"],[0.048,"センブリ茶","飲み物"],[0.049,"カイワレ","野菜"],[0.051,"ハト麦","穀物"],
+    [0.059,"ブナシメジ","野菜"],[0.068,"里芋","野菜"],[0.074,"椎茸","野菜"],[0.078,"獅子唐","野菜"],
+    [0.080,"なた豆茶","飲み物"],[0.085,"ほうじ茶","飲み物"],[0.092,"さつまいも","野菜"],[0.099,"烏龍茶","飲み物"],
+    [0.105,"葛湯","飲み物"],[0.105,"柿の葉茶","飲み物"],[0.107,"小松菜","野菜"],[0.113,"青汁","飲み物"],
+    [0.116,"びわ茶","飲み物"],[0.119,"ハブ茶","飲み物"],[0.135,"山芋","野菜"],[0.143,"マイタケ","野菜"],
+    [0.144,"しょうが湯","飲み物"],[0.150,"レンコン","野菜"],[0.154,"ターメリック","ハーブ"],[0.155,"トコロテン","海藻"],
+    [0.168,"葛粉","調味料"],[0.179,"クラゲ","海藻"],[0.184,"昆布ダシ","調味料"],[0.194,"ひじき","海藻"],
+    [0.202,"桑葉茶","飲み物"],[0.206,"一味","ハーブ"],[0.212,"小豆","穀物"],[0.214,"ゼンマイ","野菜"],
+    [0.223,"もずく","海藻"],[0.232,"ポン酢","調味料"],[0.234,"ゲンノショウコ","飲み物"],[0.238,"ナアール茶※","飲み物"],
+    [0.294,"赤味噌","調味料"],[0.306,"ワカメ","海藻"],[0.313,"かんぴょう","野菜"],[0.335,"七味","ハーブ"],
+    [0.364,"昆布茶","飲み物"],[0.365,"ごぼう茶","飲み物"],[0.374,"シナモンシュガー","調味料"],[0.379,"春雨","加工食品"],
+    [0.389,"コリアンダー","ハーブ"],[0.416,"ガラムマサラ","ハーブ"],[0.493,"ヤクルト","飲み物"],[0.516,"そば","穀物"],
+    [0.573,"ホヤジョー※","調味料"],[0.727,"玉葱茶","飲み物"],[0.762,"カタクリ粉","調味料"],[0.967,"雑穀米","穀物"],
+    [1.029,"麦茶","飲み物"],[1.130,"柚子胡椒","調味料"],[1.170,"ゴーヤ","野菜"],[1.295,"酵素","ハーブ"],
+    [1.365,"梅酒","飲み物"],[1.508,"フェンネル","ハーブ"],[1.915,"黍（きび）","穀物"],[1.929,"粟（あわ）","穀物"],
+    [2.677,"どくだみ茶","飲み物"],[2.901,"ナツメグ","調味料"],[2.910,"甘酒","飲み物"],[3.372,"キクラゲ","野菜"],
+    [3.652,"梅干","加工食品"],[3.691,"ポカリスエット","飲み物"],[3.880,"納豆","加工食品"],[4.102,"アゴだし","調味料"],
+    [4.201,"メンマ","加工食品"],[4.335,"蕨（わらび）","野菜"],[4.345,"きな粉","調味料"],[4.579,"オレガノ","ハーブ"],
+    [4.629,"ほんだし","調味料"],[5.409,"銀杏","野菜"],[5.663,"鰹節","調味料"],[5.684,"酒","飲み物"],
+    [5.708,"アマランサス","穀物"],[5.709,"ミリン","調味料"],[6.013,"煮干し","調味料"],[6.015,"バニラビーンズ","ハーブ"],
+    [6.019,"味の素","調味料"],[6.162,"クローブ","ハーブ"],[6.278,"ペパーミント","ハーブ"],[6.496,"アサリ","魚"],
+    [6.667,"おくら","野菜"],[7.194,"豆板醤","調味料"],[7.376,"山椒","調味料"],[7.502,"お麩","加工食品"],
+    [8.774,"カルダモン","ハーブ"],[8.909,"米焼酎","飲み物"],[9.258,"塩麹","調味料"],[11.179,"バジル","ハーブ"],
+    [12.022,"パセリ","野菜"],[12.337,"泡盛","飲み物"],[12.462,"水菜","野菜"],[15.728,"ハバネロペッパー","調味料"],
+    [17.367,"芋焼酎","飲み物"]
+  ]
+};
+
+const scanA2 = {
+  id: "scanA2", who: "同居人",
+  title: "基本食品リスト（肉・魚・野菜・果物・飲料 ほか）",
+  items: [
+    [0.036,"牛レバー","肉"],[0.043,"イチジク","果物"],[0.050,"プルーン","果物"],[0.064,"サヤインゲン","野菜"],
+    [0.099,"昆布","野菜"],[0.107,"オーツ麦粥","穀物"],[0.116,"グリンピース","野菜"],[0.122,"デーツ","果物"],
+    [0.123,"緑茶","飲み物"],[0.165,"ソバ","穀物"],[0.205,"バナナ","果物"],[0.214,"カボチャ","野菜"],
+    [0.261,"松の実","種"],[0.262,"マンゴー","果物"],[0.288,"アプリコット","果物"],[0.293,"スイカ","果物"],
+    [0.315,"パイナップル","果物"],[0.320,"グレープフルーツ","果物"],[0.337,"ハチミツ","果物"],[0.343,"ナス","野菜"],
+    [0.365,"桃","果物"],[0.367,"ニジマス","魚"],[0.375,"クルミ","種"],[0.382,"プラム","果物"],
+    [0.385,"オショートル（中型チョウザメ）","魚"],[0.391,"ニンニク","野菜"],[0.428,"ナシ","果物"],[0.434,"ブドウ","果物"],
+    [0.458,"ヨーグルト","乳製品"],[0.463,"カシス","果物"],[0.521,"カニ","魚"],[0.537,"カキ","魚"],
+    [0.567,"エビ","魚"],[0.592,"ブルーベリー","果物"],[0.644,"ジャガイモ","野菜"],[0.651,"トマト","野菜"],
+    [0.663,"リンゴ酢","スパイス"],[0.685,"オート麦フレーク","穀物"],[0.690,"セロリ","野菜"],[0.707,"牛乳","乳製品"],
+    [0.757,"無濾過ビール","飲み物"],[0.761,"鮭","魚"],[0.823,"日本酒（TAKARA）","飲み物"],[0.850,"赤ワイン","飲み物"],
+    [0.879,"子牛肉","肉"],[0.929,"ベルモット","飲み物"],[0.961,"バルサム","飲み物"],[0.969,"オリーブオイル","オイル"],
+    [0.974,"ラム肉","肉"],[1.037,"コニャック","飲み物"],[1.109,"馬肉","肉"],[1.125,"米","穀物"],
+    [1.264,"白ワイン","飲み物"],[1.327,"ケフィア","乳製品"],[1.341,"牛肉","肉"],[1.394,"バッファロー肉","肉"],
+    [1.419,"テキーラ","飲み物"],[1.421,"カルヴァドス","飲み物"],[1.434,"クワス","飲み物"],[1.450,"サワークリーム","乳製品"],
+    [1.496,"ラム酒","飲み物"],[1.525,"鶏肉","肉"],[1.592,"リキュール","飲み物"],[1.636,"ライトビール","飲み物"],
+    [1.689,"卵白","乳製品"],[1.728,"ベルガモット","スパイス"],[1.735,"グラッパ","飲み物"],[1.755,"タンポポ","野菜"],
+    [1.767,"亜麻仁油","オイル"],[1.775,"食用蛙","魚"],[1.787,"鹿肉","肉"],[1.801,"バター","オイル"],
+    [1.837,"マスティック","飲み物"],[1.855,"マヨネーズ","乳製品"],[1.892,"ミロバランスモモ","果物"],[1.951,"コケモモ","果物"],
+    [1.959,"ライ麦パン","穀物"],[1.966,"ルタバガ","野菜"],[2.019,"亀肉","肉"],[2.093,"鶏卵","乳製品"],
+    [2.110,"ウズラ","肉"],[2.154,"カマス","魚"],[2.218,"二枚貝","魚"],[2.225,"山羊チーズ","乳製品"],
+    [2.271,"サバ","魚"],[2.295,"ブランデー","飲み物"],[2.342,"グルテンフリーのパン","穀物"],[2.343,"ひまわり油","オイル"],
+    [2.351,"タイセイヨウサバ","魚"],[2.382,"ポートワイン","飲み物"],[2.401,"スズキ","魚"],[2.450,"生姜","スパイス"],
+    [2.525,"タラ","魚"],[2.538,"カワカマス","魚"],[2.543,"うさぎ肉","肉"],[2.543,"コテージチーズ","乳製品"],
+    [2.591,"スセルリャジ（小型チョウザメ）","魚"],[2.598,"カキマッシュルーム","野菜"],[2.610,"イワシ","魚"],[2.619,"ラズベリー","果物"],
+    [2.639,"イカ","魚"],[2.659,"ベルーガ（大型チョウザメ）","魚"],[2.668,"山羊肉","肉"],[2.725,"卵黄","乳製品"],
+    [2.730,"玉ねぎ","野菜"],[2.740,"黒豆","種"],[2.766,"アスパラガス","野菜"],[2.832,"紅茶","飲み物"],
+    [2.920,"羊肉","肉"],[2.948,"ダチョウ","肉"],[2.969,"ヘーゼルナッツ","種"],[2.980,"ウイスキー","飲み物"],
+    [3.005,"モッツァレラチーズ","乳製品"],[3.048,"カボチャの種","種"],[3.103,"サフラン","スパイス"],[3.197,"メカジキ","魚"],
+    [3.252,"チョコレート","乳製品"],[3.259,"カワスズキ","魚"],[3.268,"メルルーサ／タラ種","魚"],[3.302,"ロブスター","魚"],
+    [3.311,"セイヨウワサビ","野菜"],[3.325,"ガチョウの卵","乳製品"],[3.393,"ライ麦粉","穀物"],[3.430,"ガチョウ肉","肉"],
+    [3.448,"キジ","肉"],[3.453,"オヒョウ／カラスガレイ","魚"],[3.517,"七面鳥","肉"],[3.544,"パセリ","野菜"],
+    [3.617,"メロン","果物"],[3.628,"クローブ","スパイス"],[3.653,"キャビア","魚"],[3.691,"イクラ","魚"],
+    [3.700,"サメ","魚"],[3.736,"キュウリウオ","魚"],[3.755,"ビーツ","野菜"],[3.763,"ウズラ卵","乳製品"],
+    [3.776,"カマンベールチーズ","乳製品"],[3.800,"シャコ肉","肉"],[3.809,"ムラサキ貝","魚"],[3.846,"ウナギ","魚"],
+    [3.885,"キウィ","果物"],[3.970,"ブラックベリー","果物"],[4.091,"アーティチョーク","野菜"],[4.131,"シナモン","スパイス"],
+    [4.156,"マグロ","魚"],[4.228,"ザクロ","果物"],[4.276,"レモネード","飲み物"],[4.295,"オレンジ","果物"],
+    [4.295,"タコ","魚"],[4.340,"緑オリーブ","野菜"],[4.373,"パルメザンチーズ","乳製品"],[4.399,"ミルクマッシュルーム","野菜"],
+    [4.404,"全粒粉パン","穀物"],[4.437,"トニックウォーター","飲み物"],[4.454,"鯉","魚"],[4.473,"シャンピニオン茸","野菜"],
+    [4.483,"ボルチーニ茸","野菜"],[4.527,"カルダモン","スパイス"],[4.564,"クランベリー","果物"],[4.583,"ブロッコリー","野菜"],
+    [4.590,"豚肉","肉"],[4.705,"山羊乳","乳製品"],[4.709,"アニス","スパイス"],[4.752,"黒ビール","飲み物"],
+    [4.760,"炭酸水","飲み物"],[4.771,"ミント","スパイス"],[4.805,"チェリー","果物"],[4.943,"ベイリーフ","スパイス"],
+    [4.973,"フェンネル","スパイス"],[5.052,"エダムチーズ","乳製品"],[5.069,"黒雷鳥","肉"],[5.075,"ベイホタテ貝","魚"],
+    [5.099,"ローマカタツムリ","魚"],[5.147,"料理用バター","オイル"],[5.171,"プロセスチーズ","乳製品"],[5.187,"タケノコ","野菜"],
+    [5.202,"バニラ","スパイス"],[5.225,"発芽小麦","穀物"],[5.242,"オランダチーズ","乳製品"],[5.299,"レーズン","果物"],
+    [5.350,"ジン","飲み物"],[5.497,"ひまわりの種","種"],[5.515,"アーモンド","種"],[5.573,"ホウレンソウ","野菜"],
+    [5.610,"タイム","スパイス"],[5.626,"バジル","スパイス"],[5.632,"グースベリー","果物"],[5.634,"ロクフォールチーズ","乳製品"],
+    [5.686,"ピクルスキュウリ","野菜"],[5.732,"スイスチーズ","乳製品"],[5.737,"鴨肉","肉"],[5.764,"ゴマ油","オイル"],
+    [5.809,"赤レンズ豆","種"],[5.917,"ラード","肉"],[6.043,"アンチョビ","魚"],[6.274,"ハタ","魚"],
+    [6.291,"スイートマジョラム","スパイス"],[6.345,"キャラウェイ","スパイス"],[6.373,"カレイ","魚"],[6.706,"マスタード","スパイス"],
+    [6.886,"パスタ","穀物"],[6.981,"ニラ","野菜"],[7.005,"人参","野菜"],[7.077,"ポピーシード","種"],
+    [7.092,"デュラム小麦","穀物"],[7.514,"リンゴ","果物"],[7.539,"コーラ","飲み物"],[7.542,"大根","野菜"],
+    [7.692,"小麦粉","穀物"],[7.991,"トウモロコシ","野菜"],[8.125,"コーンフレーク","穀物"],[8.354,"ニシン","魚"],
+    [8.384,"黒オリーブ","野菜"],[8.444,"ピーマン","野菜"],[8.453,"ナマズ","魚"],[8.753,"トウモロコシ油","オイル"],
+    [8.959,"ピスタチオ","種"],[9.314,"アブサン","飲み物"],[9.420,"シャンパン","飲み物"],[9.476,"オランダイチゴ","果物"],
+    [9.793,"シュナップス","飲み物"],[9.829,"ピーナッツ","種"],[9.879,"ボラ","魚"],[10.312,"ココナッツ","果物"],
+    [10.828,"ウオッカ","飲み物"],[11.082,"白いキャベツ","野菜"],[11.826,"芽キャベツ","野菜"],[12.303,"アイスクリーム","乳製品"],
+    [12.334,"コーヒー","飲み物"],[13.009,"カリフラワー","野菜"],[13.029,"赤キャベツ","野菜"],[13.425,"カシューナッツ","種"],
+    [13.994,"ウォッカゴリリカ","飲み物"],[14.993,"赤ピーマン","野菜"],[20.807,"レモン","果物"],[32.259,"キュウリ","野菜"],
+    [43.904,"ガーデンラディッシュ","野菜"],[45.274,"コショウソウ","野菜"]
+  ]
+};
+
+const scanB2 = {
+  id: "scanB2", who: "同居人",
+  title: "和食・お茶・調味料リスト",
+  items: [
+    [0.007,"ハト麦","穀物"],[0.009,"ウコン茶","飲み物"],[0.011,"杜仲茶","飲み物"],[0.015,"なた豆茶","飲み物"],
+    [0.018,"グァバ茶","飲み物"],[0.023,"エノキ茸","野菜"],[0.026,"春ウコン","ハーブ"],[0.027,"センブリ茶","飲み物"],
+    [0.030,"ミョウガ","野菜"],[0.047,"ブナシメジ","野菜"],[0.049,"山芋","野菜"],[0.053,"カイワレ","野菜"],
+    [0.065,"小松菜","野菜"],[0.067,"ナアール茶※","飲み物"],[0.072,"ヨクイニン（はと麦）","飲み物"],[0.075,"烏龍茶","飲み物"],
+    [0.078,"ルイボスティー","飲み物"],[0.086,"小豆","穀物"],[0.091,"柿の葉茶","飲み物"],[0.092,"桑葉茶","飲み物"],
+    [0.098,"里芋","野菜"],[0.117,"さつまいも","野菜"],[0.120,"椎茸","野菜"],[0.121,"青じそ","野菜"],
+    [0.130,"マイタケ","野菜"],[0.143,"ほうじ茶","飲み物"],[0.150,"ワカメ","海藻"],[0.155,"クラゲ","海藻"],
+    [0.170,"ひじき","海藻"],[0.190,"葛粉","調味料"],[0.191,"トコロテン","海藻"],[0.195,"そば","穀物"],
+    [0.208,"葛湯","飲み物"],[0.209,"青汁","飲み物"],[0.219,"カルダモン","ハーブ"],[0.220,"バニラビーンズ","ハーブ"],
+    [0.247,"シナモンシュガー","調味料"],[0.250,"びわ茶","飲み物"],[0.254,"七味","ハーブ"],[0.316,"コリアンダー","ハーブ"],
+    [0.331,"ガラムマサラ","ハーブ"],[0.348,"赤味噌","調味料"],[0.370,"かんぴょう","野菜"],[0.379,"一味","ハーブ"],
+    [0.390,"ナツメグ","調味料"],[0.413,"蕨（わらび）","野菜"],[0.426,"水菜","野菜"],[0.440,"ポン酢","調味料"],
+    [0.535,"ゴーヤ","野菜"],[0.617,"昆布茶","飲み物"],[0.625,"ハブ茶","飲み物"],[0.676,"山椒","調味料"],
+    [0.683,"ホヤジョー※","調味料"],[0.738,"もずく","海藻"],[0.809,"酵素","ハーブ"],[1.258,"ヤクルト","飲み物"],
+    [1.388,"粟（あわ）","穀物"],[1.553,"麦茶","飲み物"],[2.036,"梅酒","飲み物"],[2.105,"昆布ダシ","調味料"],
+    [2.139,"キクラゲ","野菜"],[2.355,"獅子唐","野菜"],[2.430,"ゼンマイ","野菜"],[2.492,"ターメリック","ハーブ"],
+    [2.690,"しょうが湯","飲み物"],[2.722,"どくだみ茶","飲み物"],[2.918,"甘酒","飲み物"],[2.953,"メンマ","加工食品"],
+    [2.961,"オレガノ","ハーブ"],[3.020,"アゴだし","調味料"],[3.262,"銀杏","野菜"],[3.452,"ゲンノショウコ","飲み物"],
+    [3.772,"梅干","加工食品"],[3.822,"味の素","調味料"],[4.033,"きな粉","調味料"],[4.099,"おくら","野菜"],
+    [4.471,"煮干し","調味料"],[4.597,"アマランサス","穀物"],[4.624,"春雨","加工食品"],[4.632,"ほんだし","調味料"],
+    [4.972,"クローブ","ハーブ"],[5.089,"ポカリスエット","飲み物"],[5.188,"酒","飲み物"],[5.655,"レンコン","野菜"],
+    [5.738,"フェンネル","ハーブ"],[5.816,"ごぼう茶","飲み物"],[5.818,"豆板醤","調味料"],[5.979,"バジル","ハーブ"],
+    [6.051,"アサリ","魚"],[6.349,"塩麹","調味料"],[6.379,"お麩","加工食品"],[6.733,"鰹節","調味料"],
+    [7.195,"カタクリ粉","調味料"],[7.922,"納豆","加工食品"],[8.860,"米焼酎","飲み物"],[9.161,"ハバネロペッパー","調味料"],
+    [9.229,"雑穀米","穀物"],[9.707,"ペパーミント","ハーブ"],[10.053,"ミリン","調味料"],[10.288,"芋焼酎","飲み物"],
+    [10.726,"柚子胡椒","調味料"],[12.628,"麦焼酎","飲み物"],[13.992,"パセリ","野菜"],[14.639,"泡盛","飲み物"],
+    [15.966,"パプリカ","ハーブ"],[18.743,"黍（きび）","穀物"],[22.109,"玉葱茶","飲み物"]
+  ]
+};
+
+function colorFor(t) {
+  const stops = t < 0.5
+    ? mix(getVar('--good'), getVar('--neutral'), t / 0.5)
+    : mix(getVar('--neutral'), getVar('--avoid'), (t - 0.5) / 0.5);
+  return stops;
+}
+function getVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function hexToRgb(hex) {
+  hex = hex.replace('#','');
+  const n = parseInt(hex,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function mix(c1, c2, t) {
+  const a = hexToRgb(c1), b = hexToRgb(c2);
+  const r = Math.round(a[0]+(b[0]-a[0])*t);
+  const g = Math.round(a[1]+(b[1]-a[1])*t);
+  const bl = Math.round(a[2]+(b[2]-a[2])*t);
+  return `rgb(${r},${g},${bl})`;
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function logT(v, lmin, lmax) {
+  const t = (Math.log10(v + 0.01) - lmin) / (lmax - lmin);
+  return Math.max(0, Math.min(1, isFinite(t) ? t : 0));
+}
+function normKey(name) {
+  return name.replace(/[（）()]/g, '').replace(/※/g, '').replace(/／/g, '/').trim();
+}
+
+function buildScan(scan) {
+  const values = scan.items.map(i => i[0]);
+  const logMin = Math.log10(Math.min(...values) + 0.01), logMax = Math.log10(Math.max(...values) + 0.01);
+  const withT = scan.items.map(([v,name,cat]) => ({ v, name, cat, t: logT(v, logMin, logMax) }));
+
+  const section = document.getElementById(scan.id);
+  const cats = [...new Set(withT.map(i => i.cat))];
+
+  const best = [...withT].sort((a,b)=>a.v-b.v).slice(0,12);
+  const worst = [...withT].sort((a,b)=>b.v-a.v).slice(0,12);
+
+  section.innerHTML = `
+    <div class="scan-head">
+      <h2 class="scan-title">${scan.who}｜${scan.title}</h2>
+      <span class="scan-sub">全 ${withT.length} 品目</span>
+    </div>
+    <div class="highlights">
+      <div class="hl-card good">
+        <h3>おすすめ上位12件</h3>
+        <ul class="hl-list">${best.map(i=>`<li class="hl-pill">${escapeHtml(i.name)}<span class="v mono">${i.v.toFixed(3)}</span></li>`).join('')}</ul>
+      </div>
+      <div class="hl-card avoid">
+        <h3>避けたい上位12件</h3>
+        <ul class="hl-list">${worst.map(i=>`<li class="hl-pill">${escapeHtml(i.name)}<span class="v mono">${i.v.toFixed(3)}</span></li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="text" class="search" placeholder="食品名で検索…" />
+      <button class="chip-filter active" data-cat="__all">すべて</button>
+      ${cats.map(c=>`<button class="chip-filter" data-cat="${c}"><span class="dot" style="background:${CATS[c]||'#888'};display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;"></span>${c}</button>`).join('')}
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th data-sort="name">食品名</th>
+            <th data-sort="cat">カテゴリ</th>
+            <th class="num" data-sort="v">数値</th>
+            <th>相性ゲージ</th>
+          </tr>
+        </thead>
+        <tbody id="${scan.id}-body"></tbody>
+      </table>
+    </div>
+    <div class="count-note" id="${scan.id}-count"></div>
+  `;
+
+  const state = { sortKey: 'v', sortDir: 1, filterCat: '__all', query: '' };
+
+  function render() {
+    let rows = withT.filter(i => {
+      if (state.filterCat !== '__all' && i.cat !== state.filterCat) return false;
+      if (state.query && !i.name.toLowerCase().includes(state.query) && !i.cat.includes(state.query)) return false;
+      return true;
+    });
+    rows.sort((a,b) => {
+      let r;
+      if (state.sortKey === 'v') r = a.v - b.v;
+      else if (state.sortKey === 'name') r = a.name.localeCompare(b.name, 'ja');
+      else r = a.cat.localeCompare(b.cat, 'ja');
+      return r * state.sortDir;
+    });
+
+    const body = document.getElementById(`${scan.id}-body`);
+    if (rows.length === 0) {
+      body.innerHTML = `<tr class="empty-row"><td colspan="5">該当する食品が見つかりません</td></tr>`;
+    } else {
+      body.innerHTML = rows.map((i, idx) => {
+        const col = colorFor(i.t);
+        const dot = CATS[i.cat] || '#888';
+        return `<tr>
+          <td class="rank mono">${idx+1}</td>
+          <td class="name">${escapeHtml(i.name)}</td>
+          <td><span class="tag"><span class="dot" style="background:${dot}"></span>${i.cat}</span></td>
+          <td class="num mono" style="color:${col}">${i.v.toFixed(3)}</td>
+          <td class="gauge"><div class="gauge-track"><div class="gauge-fill" style="width:${(i.t*100).toFixed(1)}%;background:${col}"></div></div></td>
+        </tr>`;
+      }).join('');
+    }
+    document.getElementById(`${scan.id}-count`).textContent = `${rows.length} / ${withT.length} 品目を表示中`;
+  }
+
+  section.querySelector('.search').addEventListener('input', e => {
+    state.query = e.target.value.trim().toLowerCase();
+    render();
+  });
+  section.querySelectorAll('.chip-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      section.querySelectorAll('.chip-filter').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.filterCat = btn.dataset.cat;
+      render();
+    });
+  });
+  section.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (state.sortKey === key) state.sortDir *= -1;
+      else { state.sortKey = key; state.sortDir = 1; }
+      render();
+    });
+  });
+
+  render();
+}
+
+function buildCombined(mineScan, mateScan, containerId, title) {
+  const mineVals = mineScan.items.map(i=>i[0]), mateVals = mateScan.items.map(i=>i[0]);
+  const mLogMin = Math.log10(Math.min(...mineVals)+0.01), mLogMax = Math.log10(Math.max(...mineVals)+0.01);
+  const oLogMin = Math.log10(Math.min(...mateVals)+0.01), oLogMax = Math.log10(Math.max(...mateVals)+0.01);
+
+  const mateMap = new Map(mateScan.items.map(([v,name,cat]) => [normKey(name), {v,name,cat}]));
+  const seen = new Set();
+  const combined = [];
+  mineScan.items.forEach(([v,name,cat]) => {
+    const key = normKey(name);
+    if (seen.has(key)) return;
+    const mate = mateMap.get(key);
+    if (!mate) return;
+    seen.add(key);
+    const t1 = logT(v, mLogMin, mLogMax);
+    const t2 = logT(mate.v, oLogMin, oLogMax);
+    combined.push({ name, cat, v1: v, v2: mate.v, t1, t2, tMax: Math.max(t1,t2), diff: Math.abs(t1-t2) });
+  });
+
+  const section = document.getElementById(containerId);
+  const cats = [...new Set(combined.map(i => i.cat))];
+
+  const bothGood = [...combined].sort((a,b)=>a.tMax-b.tMax).slice(0,12);
+  const eitherAvoid = [...combined].sort((a,b)=>b.tMax-a.tMax).slice(0,12);
+  const mismatch = [...combined].sort((a,b)=>b.diff-a.diff).slice(0,8);
+
+  section.innerHTML = `
+    <div class="scan-head">
+      <h2 class="scan-title">${title}</h2>
+      <span class="scan-sub">共通 ${combined.length} 品目</span>
+    </div>
+    <div class="highlights tri">
+      <div class="hl-card good">
+        <h3>二人ともおすすめ 上位12件</h3>
+        <ul class="hl-list">${bothGood.map(i=>`<li class="hl-pill">${escapeHtml(i.name)}<span class="v mono">私${i.v1.toFixed(2)}／同${i.v2.toFixed(2)}</span></li>`).join('')}</ul>
+      </div>
+      <div class="hl-card avoid">
+        <h3>どちらかが避けたい 上位12件</h3>
+        <ul class="hl-list">${eitherAvoid.map(i=>`<li class="hl-pill">${escapeHtml(i.name)}<span class="v mono">私${i.v1.toFixed(2)}／同${i.v2.toFixed(2)}</span></li>`).join('')}</ul>
+      </div>
+      <div class="hl-card neutral">
+        <h3>二人で差が大きい品目</h3>
+        <ul class="hl-list">${mismatch.map(i=>`<li class="hl-pill">${escapeHtml(i.name)}<span class="v mono">私${i.v1.toFixed(2)}／同${i.v2.toFixed(2)}</span></li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="text" class="search" placeholder="食品名で検索…" />
+      <button class="chip-filter active" data-cat="__all">すべて</button>
+      ${cats.map(c=>`<button class="chip-filter" data-cat="${c}"><span class="dot" style="background:${CATS[c]||'#888'};display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;"></span>${c}</button>`).join('')}
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th data-sort="name">食品名</th>
+            <th data-sort="cat">カテゴリ</th>
+            <th class="num" data-sort="v1">私</th>
+            <th class="num" data-sort="v2">同居人</th>
+            <th>判定</th>
+          </tr>
+        </thead>
+        <tbody id="${containerId}-body"></tbody>
+      </table>
+    </div>
+    <div class="count-note" id="${containerId}-count"></div>
+  `;
+
+  const state = { sortKey: 'tMax', sortDir: 1, filterCat: '__all', query: '' };
+
+  function statusTag(i) {
+    if (i.tMax < 0.35) return `<span class="status-tag good">二人ともおすすめ</span>`;
+    if (i.tMax > 0.65) return `<span class="status-tag avoid">どちらかは避けたい</span>`;
+    return `<span class="status-tag neutral">ふつう</span>`;
+  }
+
+  function render() {
+    let rows = combined.filter(i => {
+      if (state.filterCat !== '__all' && i.cat !== state.filterCat) return false;
+      if (state.query && !i.name.toLowerCase().includes(state.query) && !i.cat.includes(state.query)) return false;
+      return true;
+    });
+    rows.sort((a,b) => {
+      let r;
+      if (state.sortKey === 'tMax') r = a.tMax - b.tMax;
+      else if (state.sortKey === 'v1') r = a.v1 - b.v1;
+      else if (state.sortKey === 'v2') r = a.v2 - b.v2;
+      else if (state.sortKey === 'name') r = a.name.localeCompare(b.name, 'ja');
+      else r = a.cat.localeCompare(b.cat, 'ja');
+      return r * state.sortDir;
+    });
+
+    const body = document.getElementById(`${containerId}-body`);
+    if (rows.length === 0) {
+      body.innerHTML = `<tr class="empty-row"><td colspan="6">該当する食品が見つかりません</td></tr>`;
+    } else {
+      body.innerHTML = rows.map((i, idx) => {
+        const col1 = colorFor(i.t1), col2 = colorFor(i.t2);
+        const dot = CATS[i.cat] || '#888';
+        return `<tr>
+          <td class="rank mono">${idx+1}</td>
+          <td class="name">${escapeHtml(i.name)}</td>
+          <td><span class="tag"><span class="dot" style="background:${dot}"></span>${i.cat}</span></td>
+          <td class="num mono" style="color:${col1}">${i.v1.toFixed(3)}</td>
+          <td class="num mono" style="color:${col2}">${i.v2.toFixed(3)}</td>
+          <td>${statusTag(i)}</td>
+        </tr>`;
+      }).join('');
+    }
+    document.getElementById(`${containerId}-count`).textContent = `${rows.length} / ${combined.length} 品目を表示中（私・同居人の両方で測定済みの品目のみ）`;
+  }
+
+  section.querySelector('.search').addEventListener('input', e => {
+    state.query = e.target.value.trim().toLowerCase();
+    render();
+  });
+  section.querySelectorAll('.chip-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      section.querySelectorAll('.chip-filter').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.filterCat = btn.dataset.cat;
+      render();
+    });
+  });
+  section.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (state.sortKey === key) state.sortDir *= -1;
+      else { state.sortKey = key; state.sortDir = 1; }
+      render();
+    });
+  });
+
+  render();
+}
+
+buildScan(scanA);
+buildScan(scanB);
+buildScan(scanA2);
+buildScan(scanB2);
+buildCombined(scanA, scanA2, "combinedA", "基本食品：二人の合算");
+buildCombined(scanB, scanB2, "combinedB", "和食・お茶・調味料：二人の合算");
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
